@@ -52,6 +52,8 @@
     margin-bottom: 8px;
   }
 
+  .row .half { flex: 1; }
+
   .row input { flex: 2; min-width: 0; }
   .row input[type="number"] { flex: 1; }
 
@@ -95,6 +97,10 @@
 <body>
 
 <button id="total"></button>
+
+<div class="row">
+  <button id="reset" class="half">♻ reset</button>
+</div>
 
 <form id="add-form" class="row">
   <input id="name" type="text" placeholder="Dish" required>
@@ -142,9 +148,9 @@
 
   // ---------- data ----------
 
-  let consumed = load("consumed").filter(x => x.dayOfMonth === today);  // { name, times, dayOfMonth }
-  let favorites = load("favorites");  // { name, weight, caloriesPer100 }
-  let saved = load("saved");          // { name, weight, caloriesPer100 }
+  let consumed = load("consumed");   // { name, times, dayOfMonth }
+  let favorites = load("favorites"); // { name, weight, caloriesPer100 }
+  let saved = load("saved");         // { name, weight, caloriesPer100 }
 
   function findDish(name) {
     return favorites.find(x => x.name === name) ?? saved.find(x => x.name === name);
@@ -224,7 +230,7 @@
     row.append(dishButton(dish));
     const notConsumed = consumed.every(x => x.name !== dish.name);
     if (notConsumed) {
-      row.append(createButton(["✕"], "symbol red", () => confirmRemoval(dish)));
+      row.append(createButton(["✕"], "symbol red", () => requestConfirmation(() => removeSaved(dish))));
     }
     row.append(createButton(["★"], "symbol gray", () => moveDish(dish, saved, favorites)));
     return row;
@@ -240,6 +246,13 @@
     save();
     render();
   }
+
+  // ---------- undo ----------
+
+  document.getElementById("reset").addEventListener("click", () => {
+    consumed = [];
+    saveAndRender();
+  });
 
   // ---------- add form ----------
 
@@ -278,17 +291,16 @@
   // ---------- confirm dialog ----------
 
   const confirmDialog = document.getElementById("confirm-dialog");
-  let dishToRemove = null;
 
-  function confirmRemoval(dish) {
-    dishToRemove = dish;
+  function requestConfirmation(confirmedAction) {
     confirmDialog.returnValue = "";
+    confirmDialog.confirmedAction = confirmedAction;
     confirmDialog.showModal();
   }
 
   confirmDialog.addEventListener("close", () => {
-    if (confirmDialog.returnValue === "yes") removeSaved(dishToRemove);
-    dishToRemove = null;
+    if (confirmDialog.returnValue === "yes")
+      confirmDialog.confirmedAction();
   });
 
   render();
