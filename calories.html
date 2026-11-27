@@ -245,7 +245,7 @@
     row.append(dishButton(dish));
     const notConsumed = consumed.every(x => x.name !== dish.name);
     if (notConsumed) {
-      row.append(createButton(["✕"], "symbol red", () => requestConfirmation(() => removeSaved(dish))));
+      row.append(createButton(["✕"], "symbol red", () => removeSaved(dish)));
     }
     row.append(createButton(["★"], "symbol gray", () => moveDish(dish, saved, favorites)));
     return row;
