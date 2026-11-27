@@ -92,6 +92,7 @@
   }
 
   .actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .checkboxes { display: grid; gap: 8px; justify-content: flex-end; padding: 8px; }
 </style>
 </head>
 <body>
@@ -101,6 +102,7 @@
 <div class="row">
   <button id="reset" class="half">♻ reset</button>
   <button id="undo" class="half">⎌ undo</button>
+  <button id="settings" class="half">settings</button>
 </div>
 
 <form id="add-form" class="row">
@@ -117,7 +119,20 @@
   <textarea id="summary" readonly></textarea>
   <div class="actions">
     <button id="copy">copy</button>
-    <button id="close">close</button>
+    <button id="close-summary">close</button>
+  </div>
+</dialog>
+
+<dialog id="settings-dialog">
+  <textarea id="settings-area"></textarea>
+  <div class="checkboxes">
+    <label><input id="save-consumed" type="checkbox">save consumed</label>
+    <label><input id="prettify" type="checkbox">prettify</label>
+  </div>
+  <div class="actions">
+    <button id="import">import</button>
+    <button id="export">export</button>
+    <button id="close-settings">close</button>
   </div>
 </dialog>
 
@@ -313,6 +328,24 @@
     }
   });
 
+  // ---------- settings ----------
+
+  const settingsDialog = document.getElementById("settings-dialog");
+
+  document.getElementById("settings").addEventListener("click", () => settingsDialog.showModal());
+  document.getElementById("close-settings").addEventListener("click", () => settingsDialog.close());
+
+  document.getElementById("import").addEventListener("click", () => {
+    ({ favorites, saved, consumed } = JSON.parse(document.getElementById("settings-area").value));
+  });
+  document.getElementById("export").addEventListener("click", () => {
+    const isSaveConsumed = document.getElementById("save-consumed").checked;
+    const isPrettify = document.getElementById("prettify").checked;
+    const indentation = isPrettify ? 2 : 0;
+    let forExport = { favorites, saved, ...(isSaveConsumed && { consumed }) };
+    document.getElementById("settings-area").value = JSON.stringify(forExport, null, indentation);
+  });
+
   // ---------- add form ----------
 
   document.getElementById("add-form").addEventListener("submit", event => {
@@ -348,7 +381,7 @@
     setTimeout(() => copyButton.textContent = "copy", 1000);
   });
 
-  document.getElementById("close").addEventListener("click", () => summaryDialog.close());
+  document.getElementById("close-summary").addEventListener("click", () => summaryDialog.close());
 
   // ---------- confirm dialog ----------
 
