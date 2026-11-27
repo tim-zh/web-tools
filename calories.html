@@ -201,6 +201,9 @@
   }
 
   function summaryText() {
+    if (consumed.length === 0) {
+      return "";
+    }
     const names = consumed.map(x => x.name).join("\n");
     const times = n => n > 1 ? ("*" + n) : "";
     const calcExpr = consumed.map(x => calories(findMeal(x.name)) + times(x.times)).join("+") + "=" + totalCalories();
