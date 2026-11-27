@@ -265,6 +265,10 @@
   // ---------- reset ----------
 
   document.getElementById("reset").addEventListener("click", () => {
+    actionLog.push({
+      actionName: "reset",
+      details: { consumed }
+    });
     consumed = [];
     saveAndRender();
   });
@@ -288,6 +292,9 @@
         break;
       case "removeSaved":
         saved.splice(details.mealIndex, 0, details.meal);
+        break;
+      case "reset":
+        consumed = details.consumed;
         break;
     }
     saveAndRender();
