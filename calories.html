@@ -100,6 +100,7 @@
 
 <div class="row">
   <button id="reset" class="half">♻ reset</button>
+  <button id="undo" class="half">⎌ undo</button>
 </div>
 
 <form id="add-form" class="row">
@@ -151,6 +152,7 @@
   let consumed = load("consumed");   // { name, times, dayOfMonth }
   let favorites = load("favorites"); // { name, weight, caloriesPer100 }
   let saved = load("saved");         // { name, weight, caloriesPer100 }
+  let actionLog = [];                // { actionName, details }
 
   function findDish(name) {
     return favorites.find(x => x.name === name) ?? saved.find(x => x.name === name);
@@ -171,17 +173,30 @@
     } else {
       consumed.push({ name, times: 1, dayOfMonth: today });
     }
+    actionLog.push({
+      actionName: "consume",
+      details: { name }
+    });
     saveAndRender();
   }
 
   function moveDish(dish, from, to) {
     from.splice(from.indexOf(dish), 1);
     to.push(dish);
+    actionLog.push({
+      actionName: "moveDish",
+      details: { dish, from, to }
+    });
     saveAndRender();
   }
 
   function removeSaved(dish) {
-    saved.splice(saved.indexOf(dish), 1);
+    const dishIndex = saved.indexOf(dish);
+    saved.splice(dishIndex, 1);
+    actionLog.push({
+      actionName: "removeSaved",
+      details: { dish, dishIndex },
+    });
     saveAndRender();
   }
 
@@ -247,11 +262,41 @@
     render();
   }
 
-  // ---------- undo ----------
+  // ---------- reset ----------
 
   document.getElementById("reset").addEventListener("click", () => {
     consumed = [];
     saveAndRender();
+  });
+
+  // ---------- undo ----------
+
+  function undo() {
+    const { actionName, details } = actionLog.pop();
+    switch (actionName) {
+      case "consume":
+        const record = consumed.find(x => x.name === details.name);
+        if (record.times > 1) {
+          record.times--;
+        } else {
+          consumed.splice(consumed.indexOf(record), 1);
+        }
+        break;
+      case "moveDish":
+        details.to.splice(details.to.indexOf(details.dish), 1);
+        details.from.push(details.dish);
+        break;
+      case "removeSaved":
+        saved.splice(details.dishIndex, 0, details.dish);
+        break;
+    }
+    saveAndRender();
+  }
+
+  document.getElementById("undo").addEventListener("click", () => {
+    if (actionLog.length > 0) {
+      requestConfirmation(() => undo());
+    }
   });
 
   // ---------- add form ----------
