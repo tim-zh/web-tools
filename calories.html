@@ -104,7 +104,7 @@
 </div>
 
 <form id="add-form" class="row">
-  <input id="name" type="text" placeholder="Meal" required>
+  <input id="name" type="text" placeholder="new meal" required>
   <input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="g" required>
   <input id="calories" type="number" inputmode="decimal" min="0" step="any" placeholder="kcal/100" required>
   <button class="symbol">+</button>
@@ -296,6 +296,10 @@
       case "reset":
         consumed = details.consumed;
         break;
+      case "addMeal":
+        saved.pop();
+        undo();
+        break;
     }
     saveAndRender();
   }
@@ -314,11 +318,14 @@
     const weight = Number(document.getElementById("weight").value);
     const caloriesPer100 = Number(document.getElementById("calories").value);
     if (!name) return;
-
     if (!findMeal(name)) {
       saved.push({ name, weight, caloriesPer100 });
     }
     consume(name);
+    actionLog.push({
+      actionName: "addMeal",
+      details: {}
+    });
     event.target.reset();
   });
 
