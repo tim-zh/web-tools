@@ -57,7 +57,7 @@
   .row input { flex: 2; min-width: 0; }
   .row input[type="number"] { flex: 1; }
 
-  .dish {
+  .meal {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -66,7 +66,7 @@
     text-align: left;
   }
 
-  .dish .kcal { color: var(--muted); white-space: nowrap; }
+  .meal .kcal { color: var(--muted); white-space: nowrap; }
   .symbol { flex: none; }
 
   .yellow { color: #f5c518; }
@@ -104,7 +104,7 @@
 </div>
 
 <form id="add-form" class="row">
-  <input id="name" type="text" placeholder="Dish" required>
+  <input id="name" type="text" placeholder="Meal" required>
   <input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="g" required>
   <input id="calories" type="number" inputmode="decimal" min="0" step="any" placeholder="kcal/100" required>
   <button class="symbol">+</button>
@@ -154,16 +154,16 @@
   let saved = load("saved");         // { name, weight, caloriesPer100 }
   let actionLog = [];                // { actionName, details }
 
-  function findDish(name) {
+  function findMeal(name) {
     return favorites.find(x => x.name === name) ?? saved.find(x => x.name === name);
   }
 
-  function calories(dish) {
-    return dish ? Math.round(dish.weight * dish.caloriesPer100 / 100) : 0;
+  function calories(meal) {
+    return meal ? Math.round(meal.weight * meal.caloriesPer100 / 100) : 0;
   }
 
   function totalCalories() {
-    return consumed.reduce((sum, record) => sum + calories(findDish(record.name)) * record.times, 0);
+    return consumed.reduce((sum, record) => sum + calories(findMeal(record.name)) * record.times, 0);
   }
 
   function consume(name) {
@@ -180,22 +180,22 @@
     saveAndRender();
   }
 
-  function moveDish(dish, from, to) {
-    from.splice(from.indexOf(dish), 1);
-    to.push(dish);
+  function moveMeal(meal, from, to) {
+    from.splice(from.indexOf(meal), 1);
+    to.push(meal);
     actionLog.push({
-      actionName: "moveDish",
-      details: { dish, from, to }
+      actionName: "moveMeal",
+      details: { meal, from, to }
     });
     saveAndRender();
   }
 
-  function removeSaved(dish) {
-    const dishIndex = saved.indexOf(dish);
-    saved.splice(dishIndex, 1);
+  function removeSaved(meal) {
+    const mealIndex = saved.indexOf(meal);
+    saved.splice(mealIndex, 1);
     actionLog.push({
       actionName: "removeSaved",
-      details: { dish, dishIndex },
+      details: { meal, mealIndex },
     });
     saveAndRender();
   }
@@ -203,7 +203,7 @@
   function summaryText() {
     const names = consumed.map(x => x.name).join("\n");
     const times = n => n > 1 ? ("*" + n) : "";
-    const calcExpr = consumed.map(x => calories(findDish(x.name)) + times(x.times)).join("+") + "=" + totalCalories();
+    const calcExpr = consumed.map(x => calories(findMeal(x.name)) + times(x.times)).join("+") + "=" + totalCalories();
     return names + "\n" + calcExpr;
   }
 
@@ -224,30 +224,30 @@
     return span;
   }
 
-  function dishButton(dish) {
-    const content = [createSpan(dish.name), createSpan(`${calories(dish)} kcal`, "kcal")];
-    return createButton(content, "dish", () => consume(dish.name));
+  function mealButton(meal) {
+    const content = [createSpan(meal.name), createSpan(`${calories(meal)} kcal`, "kcal")];
+    return createButton(content, "meal", () => consume(meal.name));
   }
 
-  function favoriteRow(dish) {
+  function favoriteRow(meal) {
     const row = document.createElement("div");
     row.className = "row";
     row.append(
-      dishButton(dish),
-      createButton(["★"], "symbol yellow", () => moveDish(dish, favorites, saved)),
+      mealButton(meal),
+      createButton(["★"], "symbol yellow", () => moveMeal(meal, favorites, saved)),
     );
     return row;
   }
 
-  function savedRow(dish) {
+  function savedRow(meal) {
     const row = document.createElement("div");
     row.className = "row";
-    row.append(dishButton(dish));
-    const notConsumed = consumed.every(x => x.name !== dish.name);
+    row.append(mealButton(meal));
+    const notConsumed = consumed.every(x => x.name !== meal.name);
     if (notConsumed) {
-      row.append(createButton(["✕"], "symbol red", () => removeSaved(dish)));
+      row.append(createButton(["✕"], "symbol red", () => removeSaved(meal)));
     }
-    row.append(createButton(["★"], "symbol gray", () => moveDish(dish, saved, favorites)));
+    row.append(createButton(["★"], "symbol gray", () => moveMeal(meal, saved, favorites)));
     return row;
   }
 
@@ -282,12 +282,12 @@
           consumed.splice(consumed.indexOf(record), 1);
         }
         break;
-      case "moveDish":
-        details.to.splice(details.to.indexOf(details.dish), 1);
-        details.from.push(details.dish);
+      case "moveMeal":
+        details.to.splice(details.to.indexOf(details.meal), 1);
+        details.from.push(details.meal);
         break;
       case "removeSaved":
-        saved.splice(details.dishIndex, 0, details.dish);
+        saved.splice(details.mealIndex, 0, details.meal);
         break;
     }
     saveAndRender();
@@ -308,7 +308,7 @@
     const caloriesPer100 = Number(document.getElementById("calories").value);
     if (!name) return;
 
-    if (!findDish(name)) {
+    if (!findMeal(name)) {
       saved.push({ name, weight, caloriesPer100 });
     }
     consume(name);
