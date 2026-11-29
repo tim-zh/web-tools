@@ -147,8 +147,6 @@
 </dialog>
 
 <script>
-  const today = new Date().getDate();
-
   // ---------- storage ----------
 
   function load(key) {
@@ -164,7 +162,7 @@
 
   // ---------- data ----------
 
-  let consumed = load("consumed");   // { name, times, dayOfMonth }
+  let consumed = load("consumed");   // { name, times }
   let favorites = load("favorites"); // { name, weight, caloriesPer100 }
   let saved = load("saved");         // { name, weight, caloriesPer100 }
   let actionLog = [];                // { actionName, details }
@@ -186,7 +184,7 @@
     if (record) {
       record.times++;
     } else {
-      consumed.push({ name, times: 1, dayOfMonth: today });
+      consumed.push({ name, times: 1 });
     }
     actionLog.push({
       actionName: "consume",
@@ -336,7 +334,24 @@
   document.getElementById("close-settings").addEventListener("click", () => settingsDialog.close());
 
   document.getElementById("import").addEventListener("click", () => {
-    ({ favorites, saved, consumed } = JSON.parse(document.getElementById("settings-area").value));
+    function isMealsFormat(xs) {
+      return Array.isArray(xs) && xs.every(x => x.name && x.weight && x.caloriesPer100);
+    }
+    function isConsumedFormat(xs) {
+      return Array.isArray(xs) && xs.every(x => x.name && x.times);
+    }
+    try {
+      const o = JSON.parse(document.getElementById("settings-area").value);
+      if (!o.favorites || !isMealsFormat(o.favorites) ||
+          !o.saved || !isMealsFormat(o.saved) ||
+          (o.consumed && !isConsumedFormat(o.consumed))) {
+        alert("invalid format");
+      } else {
+        ({ favorites, saved, consumed } = o);
+      }
+    } catch (e) {
+      alert("invalid format");
+    }
   });
   document.getElementById("export").addEventListener("click", () => {
     const isSaveConsumed = document.getElementById("save-consumed").checked;
