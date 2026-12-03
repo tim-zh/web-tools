@@ -391,6 +391,8 @@
   });
 
   copyButton.addEventListener("click", async () => {
+    document.getElementById("summary").focus();
+    document.getElementById("summary").select();
     await navigator.clipboard.writeText(document.getElementById("summary").value);
     copyButton.textContent = "done";
     setTimeout(() => copyButton.textContent = "copy", 1000);
