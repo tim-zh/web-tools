@@ -162,10 +162,14 @@
 
   // ---------- data ----------
 
-  let consumed = load("consumed");   // { name, times }
-  let favorites = load("favorites"); // { name, weight, caloriesPer100 }
-  let saved = load("saved");         // { name, weight, caloriesPer100 }
-  let actionLog = [];                // { actionName, details }
+  // { name, times }
+  let consumed = load("consumed");
+  // { name, weight, caloriesPer100, lastTime }
+  let favorites = load("favorites");
+  // { name, weight, caloriesPer100, lastTime }
+  let saved = load("saved").sort((a, b) => a.lastTime || 0 - b.lastTime || 0);
+  // { actionName, details }
+  let actionLog = [];
 
   function findMeal(name) {
     return favorites.find(x => x.name === name) ?? saved.find(x => x.name === name);
@@ -186,6 +190,7 @@
     } else {
       consumed.push({ name, times: 1 });
     }
+    findMeal(name).lastTime = Date.now();
     actionLog.push({
       actionName: "consume",
       details: { name }
